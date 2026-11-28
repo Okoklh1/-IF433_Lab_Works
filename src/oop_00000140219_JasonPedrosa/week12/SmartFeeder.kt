@@ -35,4 +35,14 @@ fun main() {
     } finally {
         println("Siklus pengecekan dispenser pagi selesai.")
     }
+
+    println("\n=== Jadwal Makan 2 (Sore) ===")
+    runCatching {
+        dispenseKibble(requestedGram = 30, availableGram = 1000, isJammed = false)
+    }.onSuccess { sisaStok ->
+        currentKibbleStock = sisaStok
+        println("Jadwal makan sore berhasil! Sisa stok kibble: $currentKibbleStock gr")
+    }.onFailure { e ->
+        println("Gagal menjalankan jadwal sore: ${e.message}")
+    }
 }
