@@ -56,7 +56,11 @@ fun main() {
     val filePath = "crypto_trades.csv"
     saveTrades(trades, filePath)
 
+    // Simulasi penambahan baris korup/tidak valid ke dalam file CSV
+    File("crypto_trades.csv").appendText("CORRUPT_ID,DOGEUSDT,Hold,XX,YY\n")
+
     val loadedTrades = loadTrades(filePath)
     println("=== LOADED CRYPTO TRADES ===")
     loadedTrades.forEach { println(it) }
 }
+
