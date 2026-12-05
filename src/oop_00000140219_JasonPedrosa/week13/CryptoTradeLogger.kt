@@ -59,12 +59,9 @@ fun main() {
     // Simulasi penambahan baris korup/tidak valid ke dalam file CSV
     File("crypto_trades.csv").appendText("CORRUPT_ID,DOGEUSDT,Hold,XX,YY\n")
 
-    // Menarik histori transaksi dan menghitung PnL bersih
     val loadedData = loadTrades(filePath)
-    val netPnl = loadedData.sumOf { it.pnl }
+    val totalPnl = loadedData.sumOf { it.pnl }
 
-    println("=== LOADED CRYPTO TRADES ===")
     loadedData.forEach { println(it) }
-    println("Net PnL: $netPnl")
+    println("==== TOTAL PnL BERSIH: $totalPnl ====")
 }
-
