@@ -9,4 +9,7 @@ fun main() {
     file.writeText("Line 1: Inisialisasi sistem.\n")
 
     println("File berhasil dibuat dan ditulis.")
+
+    file.appendText("Line 2: Menambahkan konfigurasi baru.\n")
+    println("Teks berhasil di-append.")
 }
