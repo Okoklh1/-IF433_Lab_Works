@@ -1,6 +1,6 @@
 package oop_00000140219_JasonPedrosa.week14
 
-import java.io.File
+import java.io.FileOutputStream
 
 // 1. Abstraksi & Implementasi Penyimpanan (SRP & DIP)
 interface OrderRepository {
@@ -9,8 +9,8 @@ interface OrderRepository {
 
 class CsvOrderRepository(private val fileName: String = "orders.csv") : OrderRepository {
     override fun saveOrder(itemName: String, finalPrice: Double, customerType: String) {
-        // Menggunakan blok safe resource handling (.use)
-        File(fileName).bufferedWriter().use { writer ->
+        // Menggunakan FileOutputStream(..., true) agar menambah baris (append) + blok .use
+        FileOutputStream(fileName, true).bufferedWriter().use { writer ->
             writer.append("$itemName,$finalPrice,$customerType\n")
         }
     }
@@ -27,24 +27,41 @@ class EmailNotifier : NotificationService {
     }
 }
 
-// 3. Class Utama dengan Dependency Injection via Constructor
+// 3. Abstraksi & Implementasi Strategi Harga (OCP)
+interface PricingStrategy {
+    fun calculate(price: Double): Double
+}
+
+class RegularPricing : PricingStrategy {
+    override fun calculate(price: Double): Double = price
+}
+
+class VipPricing : PricingStrategy {
+    override fun calculate(price: Double): Double = price * 0.90 // Diskon 10%
+}
+
+// 4. Class Utama yang sudah mematuhi SRP, OCP, dan DIP
 class SafeOrderProcessor(
     private val repo: OrderRepository,
     private val notifier: NotificationService
 ) {
-    fun processOrder(itemName: String, basePrice: Double, customerType: String) {
-        val finalPrice = when (customerType) {
-            "REGULAR" -> basePrice
-            "VIP" -> basePrice * 0.90
-            else -> basePrice
-        }
+    fun processOrder(itemName: String, basePrice: Double, pricingStrategy: PricingStrategy) {
+        // Kalkulasi harga didelegasikan ke PricingStrategy (tanpa blok when)
+        val finalPrice = pricingStrategy.calculate(basePrice)
+        val customerType = pricingStrategy::class.simpleName ?: "Unknown"
 
         println("Memproses pesanan $itemName seharga $finalPrice")
 
-        // Mendelegasikan penyimpanan ke repository
         repo.saveOrder(itemName, finalPrice, customerType)
-
-        // Mendelegasikan pengiriman pesan ke notifier
         notifier.sendNotification("Pesanan $itemName Anda telah dikonfirmasi!")
     }
+}
+
+fun main() {
+    val repo = CsvOrderRepository()
+    val notifier = EmailNotifier()
+    val processor = SafeOrderProcessor(repo, notifier)
+
+    processor.processOrder("Laptop Gaming", 15_000_000.0, RegularPricing())
+    processor.processOrder("Mechanical Keyboard", 1_000_000.0, VipPricing())
 }
