@@ -58,7 +58,7 @@ fun main() {
 
     // Simulasi penambahan baris korup/tidak valid ke dalam file CSV
     File("crypto_trades.csv").appendText("CORRUPT_ID,DOGEUSDT,Hold,XX,YY\n")
-
+git
     val loadedData = loadTrades(filePath)
     val totalPnl = loadedData.sumOf { it.pnl }
 
